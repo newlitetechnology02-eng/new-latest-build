@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated GreenMob user wallet, streak, video counter, and referral metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "greenMobId": { "type": "string", "description": "Unique GreenMob security ID" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "coinBalance": { "type": "number" },
+        "totalEarnedCoins": { "type": "number" },
+        "tasksCompleted": { "type": "integer" },
+        "withdrawalsCompleted": { "type": "integer" },
+        "dailyStreakDay": { "type": "integer" },
+        "lastCheckInDate": { "type": "string" },
+        "dailyVideosWatched": { "type": "integer" },
+        "lastVideoDate": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "referredByCode": { "type": "string" },
+        "referredFriendsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "greenMobId",
+        "displayName",
+        "email",
+        "coinBalance",
+        "totalEarnedCoins",
+        "tasksCompleted",
+        "withdrawalsCompleted",
+        "dailyStreakDay",
+        "lastCheckInDate",
+        "dailyVideosWatched",
+        "lastVideoDate",
+        "referralCode",
+        "referredByCode",
+        "referredFriendsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public lookup registry mapping a referral code to its owner UID.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "ownerName", "createdAt"]
+    },
+    "ReferralBonus": {
+      "title": "ReferralBonus",
+      "description": "Independent 1-day 1.5x coin multiplier pass granted per referred friend.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string" },
+        "referredUid": { "type": "string" },
+        "referredName": { "type": "string" },
+        "multiplier": { "type": "number" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referredUid", "referredName", "multiplier", "expiresAt", "createdAt"]
+    },
+    "CoinTransaction": {
+      "title": "CoinTransaction",
+      "description": "Immutable ledger entry for earned coins and withdrawal deductions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["DAILY_LOGIN", "VIDEO_WATCH", "SPIN_WIN", "REFERRAL_BONUS", "WITHDRAWAL"] },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "amount": { "type": "number" },
+        "multiplierApplied": { "type": "number" },
+        "status": { "type": "string", "enum": ["COMPLETED", "PENDING", "PROCESSING"] },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "details", "amount", "multiplierApplied", "status", "dateKey", "createdAt"]
+    },
+    "Counter": {
+      "title": "Counter",
+      "description": "Atomic serial counter for ordered withdrawal processing.",
+      "type": "object",
+      "properties": {
+        "nextSerial": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nextSerial", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Serial-ordered manual withdrawal request stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "serialNumber": { "type": "integer" },
+        "userId": { "type": "string" },
+        "greenMobId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "category": { "type": "string", "enum": ["GIFT_CARD", "UPI_TRANSFER", "MOBILE_RECHARGE", "MLBB_DIAMONDS"] },
+        "provider": { "type": "string" },
+        "tierLabel": { "type": "string" },
+        "coinsCost": { "type": "integer" },
+        "rupeeValue": { "type": "integer" },
+        "recipientTarget": { "type": "string" },
+        "secondaryTarget": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "COMPLETED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "serialNumber",
+        "userId",
+        "greenMobId",
+        "userEmail",
+        "category",
+        "provider",
+        "tierLabel",
+        "coinsCost",
+        "rupeeValue",
+        "recipientTarget",
+        "secondaryTarget",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, coin wallet, streak, and video limits"
+    },
+    "/referral_codes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCode" },
+      "description": "Unique referral code lookup documents"
+    },
+    "/users/{userId}/referral_bonuses/{referredUid}": {
+      "schema": { "$ref": "#/entities/ReferralBonus" },
+      "description": "Per-friend 1-day 1.5x coin multiplier bonuses"
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/CoinTransaction" },
+      "description": "Per-user coin earning and withdrawal history"
+    },
+    "/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/Counter" },
+      "description": "Serial counter for withdrawal request ordering"
+    },
+    "/withdrawal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Serial-ordered withdrawal submissions for manual fulfillment"
+    }
+  }
+}

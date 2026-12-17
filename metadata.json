@@ -1,0 +1,6 @@
+{
+  "name": "GreenMob",
+  "description": "GreenMob rewards app with daily streaks, spin and win, video tasks, friend referrals, and gift card, UPI, mobile recharge, and MLBB diamond withdrawals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

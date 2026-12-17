@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">GreenMob</string>
+    <string name="splash_ads_notice">This action may contain ads</string>
+
+    <!-- Google AdMob Identifiers -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-4595308192541733~8149741618</string>
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4595308192541733/2501064771</string>
+    <string name="admob_interstitial_unit_id" translatable="false">ca-app-pub-4595308192541733/8894248588</string>
+    <string name="admob_rewarded_unit_id" translatable="false">ca-app-pub-4595308192541733/7837151935</string>
+
+    <!-- Navigation Labels -->
+    <string name="nav_home">Home</string>
+    <string name="nav_spin">Spin &amp; Win</string>
+    <string name="nav_videos">Videos</string>
+    <string name="nav_withdraw">Withdraw</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth & Network -->
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="no_internet_title">No Internet Connection</string>
+    <string name="no_internet_message">GreenMob requires an active internet connection and server access to track coins and verify rewards.</string>
+    <string name="retry_connection">Retry Connection</string>
+    <string name="open_network_settings">Network Settings</string>
+
+    <!-- About Us -->
+    <string name="about_email" translatable="false">newlitetechnology09@gmail.com</string>
+    <string name="about_phone" translatable="false">8259962550</string>
+    <string name="about_instagram" translatable="false">@newlitetechnology09</string>
+    <string name="rate_five_stars">Rate 5 Stars on Google Play</string>
+</resources>
