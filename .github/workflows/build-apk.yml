@@ -99,16 +99,19 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "build-tools;36.0.0" || true
           set -o pipefail
 
-      - name: Create temporary debug keystore
+      - name: Restore or create debug keystore
         run: |
           set -euo pipefail
+          KEYTOOL_BIN="keytool"
+          if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/keytool" ]; then
+            KEYTOOL_BIN="${JAVA_HOME}/bin/keytool"
+          fi
           if [ -f "./debug.keystore" ]; then
-            echo "Temporary debug keystore already exists."
+            echo "Debug keystore already exists."
+          elif [ -f "./debug.keystore.base64" ]; then
+            base64 -d ./debug.keystore.base64 > ./debug.keystore
+            echo "Restored ./debug.keystore from ./debug.keystore.base64."
           else
-            KEYTOOL_BIN="keytool"
-            if [ -n "${JAVA_HOME:-}" ] && [ -x "${JAVA_HOME}/bin/keytool" ]; then
-              KEYTOOL_BIN="${JAVA_HOME}/bin/keytool"
-            fi
             "$KEYTOOL_BIN" -genkeypair \
               -keystore ./debug.keystore \
               -storepass android \
@@ -118,12 +121,14 @@ jobs:
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 >/dev/null
+            echo "Generated fallback temporary ./debug.keystore."
           fi
           if [ ! -f "./debug.keystore" ] || [ ! -s "./debug.keystore" ]; then
-            echo "::error::Temporary ./debug.keystore could not be created."
+            echo "::error::./debug.keystore could not be prepared."
             exit 1
           fi
-          echo "Verified temporary ./debug.keystore is ready."
+          "$KEYTOOL_BIN" -list -v -keystore ./debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1:|SHA256:" || true
+          echo "Verified ./debug.keystore is ready."
 
       - name: Build debug APK
         run: |

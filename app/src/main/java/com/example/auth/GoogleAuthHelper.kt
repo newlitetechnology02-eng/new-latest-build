@@ -200,7 +200,16 @@ fun onGoogleSignInClicked(
             }
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val msg = e.errorMessage?.toString().orEmpty()
+            if (msg.contains("developer", ignoreCase = true) ||
+                msg.contains("whitelisted", ignoreCase = true) ||
+                msg.contains("10:") ||
+                msg.contains("sha", ignoreCase = true)
+            ) {
+                onAuthError("Google Sign-In rejected ($msg). Reinstall the latest APK signed with the registered debug keystore.")
+            } else {
+                onAuthCancelled()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
